@@ -1,0 +1,5 @@
+- This project successfully implements an interactive, multi-perspective data visualization dashboard for Kenyan county-level socio-economic and fiscal metrics using modern PyViz frameworks (Panel, HoloViews, and Bokeh). 
+
+- By moving beyond traditional static charts, the system incorporates multivariate bubble mappings, correlation heatmaps, and dynamic cross-filtering to investigate the complex interplay between local economic hardship, demographic weight, and financial execution. 
+
+- The resulting architecture empowers stakeholders to uncover structural insights efficiently, bridging the gap between raw census repositories and actionable policy intelligence
