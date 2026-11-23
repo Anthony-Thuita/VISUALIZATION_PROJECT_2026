@@ -3,7 +3,12 @@ import socket
 import panel as pn
 import param
 from src.data_prep import load_and_prep_data
-from src.plots import create_bubble_scatter, create_correlation_heatmap, create_efficiency_scatter
+from src.plots import (
+    create_bubble_scatter,
+    create_geographic_map,
+    create_correlation_heatmap,
+    create_efficiency_scatter
+)
 
 # Initialize Panel extension
 pn.extension(design='material', sizing_mode='stretch_width')
@@ -42,8 +47,12 @@ class CountyDashboard(param.Parameterized):
 
         search_term = self.county_search.strip() if self.county_search and self.county_search.strip() not in ('All', 'All Counties') else ''
 
-        # 2. Generate advanced plots passing the search term for intelligent highlighting
+        # 2. Generate all four visualizations (3 core techniques + the geographic map)
         p1 = create_bubble_scatter(dff_context, search_term)
+        def select_county_from_map(county):
+            self.county_search = county
+
+        p_map = create_geographic_map(self.df, search_term, select_county_from_map)
         p2 = create_correlation_heatmap(dff_context)
         p3 = create_efficiency_scatter(dff_context, search_term)
 
@@ -58,40 +67,45 @@ class CountyDashboard(param.Parameterized):
             row = dff_inspect.iloc[0]
             inspector_content = f"""
             ### 📍 Inspector: {row['County']} County
-            * **Population:** {int(row['Population']):,}
-            * **Land Area:** {row['Land Area (Sq. Km)']:,} Sq. Km
-            * **Population Density:** {row['Population Density (No. per Sq. Km)']:,} per Sq. Km
-            * **Poverty Rate:** {row['PovertyRate']:.1f}% ({row['PovertyCategory']})
-            * **Own-Source Revenue:** KES {row['OwnSourceRevenue']:.2f}M
-            * **Budget Absorption:** {row['BudgetAbsorptionEfficiency']:.1f}%
+- **Population:** {int(row['Population']):,}
+- **Land Area:** {row['Land Area (Sq. Km)']:,} Sq. Km
+- **Population Density:** {row['Population Density (No. per Sq. Km)']:,} per Sq. Km
+- **Poverty Rate:** {row['PovertyRate']:.1f}% ({row['PovertyCategory']})
+- **Own-Source Revenue:** KES {row['OwnSourceRevenue']:.2f}M
+- **Budget Absorption:** {row['BudgetAbsorptionEfficiency']:.1f}%
             """
         elif len(dff_inspect) == 0:
             inspector_content = "### ⚠️ No counties match your search filter."
         else:
             inspector_content = f"### 📍 Multiple Counties Matched ({len(dff_inspect)} found)\n*Showing highlighted context across the dashboard.*"
 
-        row1 = pn.Row(p1, p3)
-        row2 = pn.Row(p2, pn.Column(
-            pn.pane.Markdown(
-                inspector_content, 
-                styles={
-                    'padding': '15px', 
-                    'border-radius': '8px', 
-                    'border': '1px solid rgba(128, 128, 128, 0.3)'
-                }
-            ),
-            pn.pane.Markdown("""
+        county_inspector = pn.pane.Markdown(
+            inspector_content,
+            styles={
+                'padding': '15px',
+                'border-radius': '8px',
+                'border': '1px solid rgba(128, 128, 128, 0.3)'
+            }
+        )
+        map_row = pn.Row(
+            p_map,
+            pn.Column(county_inspector, width=320),
+            sizing_mode='stretch_width'
+        )
+        analysis_row = pn.Row(p1, p3)
+        insights_row = pn.Row(p2, pn.pane.Markdown("""
             ### Analytical Insights & Exploration
-            * **Spatial & Geographic Integration:** Incorporates official 2019 census land area and population density metrics.
-            * **Contextual Highlighting:** Searched counties are highlighted prominently against the backdrop of all other regional units rather than disappearing.
-            """)
-        ))
+- **Multi-Perspective Visualization:** Combines multivariate bubble analysis, fiscal efficiency tracking, correlation matrices, and a literal geographic map of Kenya.
+- **Contextual Highlighting:** Searched counties are highlighted prominently against the backdrop of all other regional units rather than disappearing.
+            """))
         
         return pn.Column(
             "## 🇰🇪 Kenya County Socio-Economic & Fiscal Intelligence Dashboard",
-            "Explore county-level financial capacity, budget efficiency, geographic density, and socio-economic distributions.",
-            row1,
-            row2
+            "Explore county boundaries and major towns on a zoomable map. Hover for details or tap a county to inspect its metrics.",
+            map_row,
+            analysis_row,
+            insights_row,
+            sizing_mode='stretch_width'
         )
 
 def main():

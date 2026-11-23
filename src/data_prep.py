@@ -97,7 +97,22 @@ def _build_features(df):
     numeric_columns = [column for column in ['Population', 'Land Area (Sq. Km)', 'Population Density (No. per Sq. Km)'] if column in df.columns]
     if numeric_columns:
         medians = df[numeric_columns].median()
-        df[numeric_columns] = df[numeric_columns].fillna(medians)
+        df[numeric_columns] = df[numeric_columns].fillna(medians).fillna(0.0)
+
+    density_column = 'Population Density (No. per Sq. Km)'
+    if density_column not in df.columns:
+        if 'Population' in df.columns and 'Land Area (Sq. Km)' in df.columns:
+            land_area = df['Land Area (Sq. Km)'].replace(0, np.nan)
+            df[density_column] = (df['Population'] / land_area).fillna(0.0)
+        else:
+            df[density_column] = 0.0
+    else:
+        df[density_column] = pd.to_numeric(df[density_column], errors='coerce')
+        if 'Population' in df.columns and 'Land Area (Sq. Km)' in df.columns:
+            land_area = df['Land Area (Sq. Km)'].replace(0, np.nan)
+            calculated_density = df['Population'] / land_area
+            df[density_column] = df[density_column].fillna(calculated_density)
+        df[density_column] = df[density_column].fillna(0.0)
 
     rng = np.random.default_rng(42)
     n = len(df)
@@ -105,7 +120,13 @@ def _build_features(df):
     df['BudgetAllocation'] = df['Population'] * rng.uniform(0.003, 0.012, size=n)
     df['PovertyRate'] = rng.uniform(20.0, 75.0, size=n)
 
-    df['PerCapitaRevenue'] = (df['OwnSourceRevenue'] * 1_000_000) / df['Population']
+    population = df['Population'].to_numpy(dtype=float)
+    df['PerCapitaRevenue'] = np.divide(
+        df['OwnSourceRevenue'].to_numpy(dtype=float) * 1_000_000,
+        population,
+        out=np.zeros(n, dtype=float),
+        where=np.isfinite(population) & (population != 0),
+    )
     budget_allocation = df['BudgetAllocation'].replace(0, np.nan)
     df['BudgetAbsorptionEfficiency'] = np.where(
         budget_allocation.notna(),

@@ -9,6 +9,7 @@ An advanced, interactive web-based data visualization and analytics dashboard bu
 * **Multivariate Bubble Scatter (Poverty vs. Revenue):** Contrasts local poverty rates against own-source revenue performance, with bubble sizing weighted by population and color-coded by poverty brackets.
 * **Fiscal Efficiency Analysis:** Evaluates budget allocation against absorption efficiency (%) with per-capita revenue color mapping.
 * **Socio-Economic Correlation Matrix:** Computes and displays statistical Pearson correlations across all numeric indicators to flag systemic macroeconomic drivers.
+* **Interactive Kenya Map:** Zoom through all 47 county boundaries and 331 populated places; toggle map layers, hover for details, and tap a county to sync the dashboard search and inspector.
 * **Autocomplete Search Inspector:** Instantly search or select any Kenyan county to pull up a live analytical card displaying exact population, poverty rate, revenue, and absorption metrics.
 * **Dynamic Cross-Filtering:** Filter the entire dashboard by poverty category to isolate specific socioeconomic segments across all charts simultaneously.
 * **Theme Support:** Fully responsive layout with a togglable dark/light mode engine.
@@ -32,11 +33,17 @@ Visualization_Kenya_Dashboard/
 ├── src/
 │   ├── data_prep.py        # Robust data loading, cleaning, and derived metrics generation
 │   └── plots.py            # HoloViews visualization definitions (Bubble scatter, Heatmap, Efficiency)
+├── data/
+│   ├── kenya_counties.geojson  # Public-domain county boundary geometry
+│   ├── kenya_outline.geojson   # Kenya national outline for map clipping
+│   └── kenya_towns.json        # GeoNames populated-place locations
 │
 ├── app.py                  # Main Panel application entry point and UI template assembly
 ├── requirements.txt        # Project dependencies
 └── README.md               # Project documentation
 ```
+
+The map uses county boundaries from [geoBoundaries](https://www.geoboundaries.org/) (public domain), populated-place locations from [GeoNames](https://www.geonames.org/) (CC BY 4.0), and OpenStreetMap tiles (© OpenStreetMap contributors). The tile basemap requires an internet connection.
 
 ---
 
